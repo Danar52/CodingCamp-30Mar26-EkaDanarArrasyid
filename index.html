@@ -1,215 +1,371 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="id" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Monitoring Budget</title>
+    <title>Monitoring Budget — BudgetViz</title>
+    <meta name="description" content="Monitor pengeluaran harian dan bulanan dengan tampilan premium monochrome. Track budget, lihat grafik, dan kelola keuangan lo." />
 
-    <!-- Plus Jakarta Sans Font -->
+    <!-- Inter + Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
-    <!-- Chart.js CDN -->
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
-    <!-- HEADER -->
+
+    <!-- ════ HEADER ════ -->
     <header class="app-header">
       <div class="header-inner">
         <div class="header-brand">
-          <span class="brand-icon">◈</span>
-          <span class="brand-name">Monitoring Budget</span>
+          <div class="brand-logo">
+            <i class="bi bi-wallet2"></i>
+          </div>
+          <div>
+            <p class="brand-name">Monitoring Budget</p>
+            <p class="brand-sub">Expense Tracker</p>
+          </div>
         </div>
-        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-          <span class="toggle-icon" id="themeIcon">☽</span>
-          <span class="toggle-label" id="themeLabel">Dark</span>
+        <button class="btn-theme" id="themeToggle" aria-label="Toggle theme">
+          <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+          <span id="themeLabel">Dark Mode</span>
         </button>
       </div>
     </header>
 
     <main class="app-main">
 
-      <!-- BALANCE CARD -->
-      <section class="balance-section">
-        <div class="balance-card">
-          <p class="balance-label">TOTAL SALDO</p>
-          <h1 class="balance-amount" id="totalBalance">Rp 0</h1>
-          <div class="balance-meta">
-            <span class="meta-item">
-              <span class="meta-dot dot-income"></span>
-              <span id="totalTransactions">0 transaksi</span>
-            </span>
-            <span class="meta-divider">|</span>
-            <span class="meta-item">
-              <span class="meta-dot dot-warning"></span>
-              <span id="limitStatus">Limit aman</span>
-            </span>
+      <!-- ════ STATS CARDS ════ -->
+      <section class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon-wrap bg-indigo">
+            <i class="bi bi-cash-stack"></i>
+          </div>
+          <div class="stat-body">
+            <p class="stat-label">Total Pengeluaran</p>
+            <p class="stat-value" id="totalBalance">Rp 0</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrap bg-emerald">
+            <i class="bi bi-receipt-cutoff"></i>
+          </div>
+          <div class="stat-body">
+            <p class="stat-label">Total Transaksi</p>
+            <p class="stat-value" id="totalCount">0</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrap bg-amber" id="limitIconWrap">
+            <i class="bi bi-shield-check" id="limitIcon"></i>
+          </div>
+          <div class="stat-body">
+            <p class="stat-label">Status Limit</p>
+            <p class="stat-value" id="limitStatus">Belum diset</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrap bg-rose">
+            <i class="bi bi-graph-up-arrow"></i>
+          </div>
+          <div class="stat-body">
+            <p class="stat-label">Rata-rata / Transaksi</p>
+            <p class="stat-value" id="avgAmount">Rp 0</p>
           </div>
         </div>
       </section>
 
-      <!-- MAIN CONTENT GRID -->
-      <div class="content-grid">
-
-        <!-- LEFT COLUMN -->
-        <div class="left-column">
-
-          <!-- INPUT FORM -->
-          <section class="card form-card">
-            <div class="card-header">
-              <h2 class="card-title">Tambah Transaksi</h2>
-            </div>
-            <div class="form-body">
-              <div class="form-group">
-                <label class="form-label" for="itemName">Nama Item</label>
-                <input
-                  class="form-input"
-                  type="text"
-                  id="itemName"
-                  placeholder="Contoh: Kopi, Ojek, dll"
-                  autocomplete="off"
-                />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="itemAmount">Jumlah (Rp)</label>
-                <input
-                  class="form-input"
-                  type="number"
-                  id="itemAmount"
-                  placeholder="Contoh: 25000"
-                  min="0"
-                  autocomplete="off"
-                />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="itemCategory">Kategori</label>
-                <select class="form-input form-select" id="itemCategory">
-                  <option value="">-- Pilih Kategori --</option>
-                  <option value="Food">🍜 Food</option>
-                  <option value="Transport">🚌 Transport</option>
-                  <option value="Fun">🎮 Fun</option>
-                  <option value="Custom" id="customCategoryOption" style="display:none;">✏️ Custom</option>
-                </select>
-              </div>
-
-              <!-- Custom Category Input (hidden by default) -->
-              <div class="form-group" id="customCategoryGroup" style="display:none;">
-                <label class="form-label" for="customCategoryName">Nama Kategori Baru</label>
-                <input
-                  class="form-input"
-                  type="text"
-                  id="customCategoryName"
-                  placeholder="Ketik nama kategori..."
-                  autocomplete="off"
-                />
-              </div>
-
-              <!-- Spending Limit -->
-              <div class="form-group limit-group">
-                <label class="form-label" for="spendingLimit">
-                  Batas Pengeluaran (Rp)
-                  <span class="label-badge">Highlight</span>
-                </label>
-                <input
-                  class="form-input"
-                  type="number"
-                  id="spendingLimit"
-                  placeholder="Opsional, contoh: 500000"
-                  min="0"
-                  autocomplete="off"
-                />
-              </div>
-
-              <div class="form-error" id="formError"></div>
-
-              <button class="btn-primary" id="addTransactionBtn">
-                <span>+ Tambah Transaksi</span>
-              </button>
-
-              <button class="btn-secondary" id="addCategoryBtn">
-                <span>✏️ Kelola Kategori Custom</span>
-              </button>
-            </div>
-          </section>
-
-          <!-- CUSTOM CATEGORY MANAGER (hidden by default) -->
-          <section class="card category-manager-card" id="categoryManager" style="display:none;">
-            <div class="card-header">
-              <h2 class="card-title">Kategori Custom</h2>
-              <button class="btn-icon" id="closeCategoryManager">✕</button>
-            </div>
-            <div class="category-manager-body">
-              <div class="category-input-row">
-                <input
-                  class="form-input"
-                  type="text"
-                  id="newCategoryInput"
-                  placeholder="Nama kategori baru..."
-                  autocomplete="off"
-                />
-                <button class="btn-sm" id="addNewCategoryBtn">Tambah</button>
-              </div>
-              <ul class="custom-category-list" id="customCategoryList"></ul>
-            </div>
-          </section>
-
-        </div>
-
-        <!-- RIGHT COLUMN -->
-        <div class="right-column">
-
-          <!-- TRANSACTION LIST -->
-          <section class="card transactions-card">
-            <div class="card-header">
-              <h2 class="card-title">Riwayat Transaksi</h2>
-              <div class="sort-controls">
-                <label class="sort-label">Urutkan:</label>
-                <select class="sort-select" id="sortSelect">
-                  <option value="newest">Terbaru</option>
-                  <option value="oldest">Terlama</option>
-                  <option value="amount-desc">Nominal ↓</option>
-                  <option value="amount-asc">Nominal ↑</option>
-                  <option value="category">Kategori</option>
-                </select>
-              </div>
-            </div>
-            <div class="transaction-list-wrapper">
-              <ul class="transaction-list" id="transactionList">
-                <!-- Populated by JS -->
-              </ul>
-              <div class="empty-state" id="emptyState">
-                <p class="empty-icon">◎</p>
-                <p class="empty-text">Belum ada transaksi.</p>
-                <p class="empty-subtext">Tambahkan pengeluaran pertama lo!</p>
-              </div>
-            </div>
-          </section>
-
-          <!-- CHART -->
-          <section class="card chart-card">
-            <div class="card-header">
-              <h2 class="card-title">Distribusi Pengeluaran</h2>
-            </div>
-            <div class="chart-wrapper">
-              <canvas id="spendingChart"></canvas>
-              <div class="chart-empty" id="chartEmpty">
-                <p>Belum ada data untuk ditampilkan</p>
-              </div>
-            </div>
-          </section>
-
-        </div>
+      <!-- ════ TAB NAV ════ -->
+      <div class="tab-nav">
+        <button class="tab-btn active" data-tab="dashboard">
+          <i class="bi bi-grid-1x2-fill"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="tab-btn" data-tab="monthly">
+          <i class="bi bi-calendar3"></i>
+          <span>Monitoring Bulanan</span>
+        </button>
       </div>
+
+      <!-- ════════════════════════════
+           TAB: DASHBOARD
+      ════════════════════════════ -->
+      <div class="tab-content active" id="tab-dashboard">
+        <div class="content-grid">
+
+          <!-- ── LEFT COLUMN ── -->
+          <div class="left-col">
+
+            <!-- ADD TRANSACTION FORM -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <i class="bi bi-plus-circle-fill ci-indigo"></i>
+                  <h3 class="card-title">Tambah Transaksi</h3>
+                </div>
+              </div>
+              <div class="card-body">
+
+                <div class="form-group">
+                  <label class="form-label" for="itemName">
+                    <i class="bi bi-tag-fill"></i> Nama Item
+                  </label>
+                  <input class="form-input" type="text" id="itemName"
+                    placeholder="Contoh: Kopi, Gojek, Netflix..." autocomplete="off" />
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label" for="itemAmount">
+                      <i class="bi bi-cash-coin"></i> Jumlah (Rp)
+                    </label>
+                    <input class="form-input" type="number" id="itemAmount"
+                      placeholder="25000" min="0" autocomplete="off" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="itemCategory">
+                      <i class="bi bi-grid-3x3-gap-fill"></i> Kategori
+                    </label>
+                    <select class="form-input form-select" id="itemCategory">
+                      <option value="">-- Pilih --</option>
+                      <option value="Food">🍜 Food</option>
+                      <option value="Transport">🚌 Transport</option>
+                      <option value="Fun">🎮 Fun</option>
+                      <option value="Custom">✏️ Custom...</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group" id="customCategoryGroup" style="display:none;">
+                  <label class="form-label" for="customCategoryName">
+                    <i class="bi bi-pencil-fill"></i> Nama Kategori Custom
+                  </label>
+                  <input class="form-input" type="text" id="customCategoryName"
+                    placeholder="Ketik nama kategori..." autocomplete="off" />
+                </div>
+
+                <div class="form-group limit-group">
+                  <label class="form-label" for="spendingLimit">
+                    <i class="bi bi-exclamation-triangle-fill"></i> Batas Pengeluaran
+                    <span class="chip-label">Opsional</span>
+                  </label>
+                  <input class="form-input" type="number" id="spendingLimit"
+                    placeholder="Contoh: 500000" min="0" autocomplete="off" />
+                </div>
+
+                <div class="form-error" id="formError"></div>
+
+                <button class="btn btn-indigo w-full" id="addTransactionBtn">
+                  <i class="bi bi-plus-lg"></i> Tambah Transaksi
+                </button>
+
+                <button class="btn btn-outline w-full" id="addCategoryBtn">
+                  <i class="bi bi-tags-fill"></i> Kelola Kategori Custom
+                </button>
+
+              </div>
+            </div>
+
+            <!-- CATEGORY MANAGER -->
+            <div class="card" id="categoryManager" style="display:none;">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <i class="bi bi-tags-fill ci-emerald"></i>
+                  <h3 class="card-title">Kategori Custom</h3>
+                </div>
+                <button class="btn-icon-close" id="closeCategoryManager">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              </div>
+              <div class="card-body">
+                <div class="cat-input-row">
+                  <input class="form-input" type="text" id="newCategoryInput"
+                    placeholder="Nama kategori baru..." autocomplete="off" />
+                  <button class="btn btn-emerald" id="addNewCategoryBtn">
+                    <i class="bi bi-plus-lg"></i>
+                  </button>
+                </div>
+                <ul class="cat-list" id="customCategoryList"></ul>
+              </div>
+            </div>
+
+          </div><!-- /left-col -->
+
+          <!-- ── RIGHT COLUMN ── -->
+          <div class="right-col">
+
+            <!-- TRANSACTION LIST -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <i class="bi bi-list-ul ci-rose"></i>
+                  <h3 class="card-title">Riwayat Transaksi</h3>
+                </div>
+                <div class="sort-wrap">
+                  <i class="bi bi-funnel-fill sort-icon"></i>
+                  <select class="sort-select" id="sortSelect">
+                    <option value="newest">Terbaru</option>
+                    <option value="oldest">Terlama</option>
+                    <option value="amount-desc">Nominal ↓</option>
+                    <option value="amount-asc">Nominal ↑</option>
+                    <option value="category">Kategori</option>
+                  </select>
+                </div>
+              </div>
+              <div class="list-scroll">
+                <ul class="transaction-list" id="transactionList"></ul>
+                <div class="empty-state" id="emptyState">
+                  <i class="bi bi-inbox empty-ico"></i>
+                  <p class="empty-title">Belum ada transaksi</p>
+                  <p class="empty-sub">Tambahkan pengeluaran pertama lo!</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- PIE CHART -->
+            <div class="card mt-4">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <i class="bi bi-pie-chart-fill ci-amber"></i>
+                  <h3 class="card-title">Distribusi per Kategori</h3>
+                </div>
+              </div>
+              <div class="card-body chart-body">
+                <canvas id="spendingChart" style="display:none;"></canvas>
+                <div class="chart-empty" id="chartEmpty">
+                  <i class="bi bi-pie-chart"></i>
+                  <p>Belum ada data</p>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /right-col -->
+        </div>
+      </div><!-- /tab-dashboard -->
+
+      <!-- ════════════════════════════
+           TAB: MONTHLY MONITORING
+      ════════════════════════════ -->
+      <div class="tab-content" id="tab-monthly">
+
+        <!-- Month Navigator -->
+        <div class="month-nav">
+          <button class="btn btn-nav" id="prevMonth">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <div class="month-display">
+            <i class="bi bi-calendar-month"></i>
+            <span id="monthLabel">April 2026</span>
+          </div>
+          <button class="btn btn-nav" id="nextMonth">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+
+        <!-- Monthly Stat Cards -->
+        <div class="monthly-stats">
+          <div class="mstat">
+            <i class="bi bi-cash-coin msi bg-indigo"></i>
+            <div>
+              <p class="stat-label">Total Bulan Ini</p>
+              <p class="stat-value" id="mTotalAmount">Rp 0</p>
+            </div>
+          </div>
+          <div class="mstat">
+            <i class="bi bi-receipt msi bg-emerald"></i>
+            <div>
+              <p class="stat-label">Transaksi</p>
+              <p class="stat-value" id="mTotalCount">0</p>
+            </div>
+          </div>
+          <div class="mstat">
+            <i class="bi bi-calculator msi bg-amber"></i>
+            <div>
+              <p class="stat-label">Rata-rata / Hari</p>
+              <p class="stat-value" id="mDailyAvg">Rp 0</p>
+            </div>
+          </div>
+          <div class="mstat">
+            <i class="bi bi-trophy msi bg-rose"></i>
+            <div>
+              <p class="stat-label">Kategori Terbesar</p>
+              <p class="stat-value" id="mTopCategory">—</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Charts + List -->
+        <div class="monthly-grid">
+
+          <!-- Bar Chart: Pengeluaran Harian -->
+          <div class="card monthly-bar">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <i class="bi bi-bar-chart-fill ci-indigo"></i>
+                <h3 class="card-title">Pengeluaran Harian</h3>
+              </div>
+            </div>
+            <div class="card-body chart-body chart-body-bar">
+              <canvas id="dailyChart" style="display:none;"></canvas>
+              <div class="chart-empty" id="dailyChartEmpty">
+                <i class="bi bi-bar-chart"></i>
+                <p>Belum ada data bulan ini</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Category Breakdown -->
+          <div class="card monthly-cat">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <i class="bi bi-grid-fill ci-rose"></i>
+                <h3 class="card-title">Breakdown Kategori</h3>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="catBreakdownList">
+                <div class="chart-empty">
+                  <i class="bi bi-grid"></i>
+                  <p>Belum ada data</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Monthly Transaction List -->
+          <div class="card monthly-txlist">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <i class="bi bi-list-check ci-emerald"></i>
+                <h3 class="card-title">Transaksi Bulan Ini</h3>
+              </div>
+              <span class="badge-pill" id="mTxBadge">0 item</span>
+            </div>
+            <div class="list-scroll">
+              <ul class="transaction-list" id="monthlyTransactionList"></ul>
+              <div class="empty-state" id="monthlyEmptyState">
+                <i class="bi bi-calendar-x empty-ico"></i>
+                <p class="empty-title">Tidak ada transaksi</p>
+                <p class="empty-sub">di bulan ini</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /tab-monthly -->
+
     </main>
 
     <footer class="app-footer">
-      <p>Monitoring Budget &mdash; Coding Camp 2026</p>
+      <i class="bi bi-wallet2"></i>
+      <span>BudgetViz &mdash; Coding Camp 2026</span>
     </footer>
 
     <script src="js/app.js"></script>
